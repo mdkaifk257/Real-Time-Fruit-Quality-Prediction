@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result - Fruit Quality Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: #28a745 !important;
+        }
+        .result-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .result-icon {
+            font-size: 2.5rem;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        .result-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            display: block;
+        }
+        .quality-badge {
+            font-size: 1.2rem;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        .progress {
+            height: 25px;
+            border-radius: 12px;
+        }
+        .progress-bar {
+            background-color: #28a745;
+        }
+        .info-card {
+            border-left: 4px solid #28a745;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-apple-alt me-2"></i>FruitQuality
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/upload">Analyze</a>
+                    </li>
+                   <li class="nav-item">
+                        <a class="nav-link" href="/live_detection">Live Detection</a>
+                    <li class="nav-item">
+                             <li class="nav-item">
+                        <a class="nav-link" href="/analysis">Analysis</a>
+                    </li>
+                        <a class="nav-link" href="/logout">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Result Section -->
+    <div class="container">
+        <div class="result-container">
+            <div class="result-header">
+                <div class="result-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h2>Analysis Result</h2>
+                <p class="text-muted">Here's the quality assessment of your fruit</p>
+            </div>
+            
+            <div class="text-center mb-4">
+                <img src="{{ url_for('static', filename='uploads/' + result.filename) }}" alt="Analyzed fruit" class="result-image">
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <h4>Fruit Type & Quality</h4>
+                    {% set fruit_type = result.label.split('_')[0] %}
+                    {% set quality = result.label.split('_')[1] %}
+                    <p>
+                        <span class="badge bg-primary me-2">{{ fruit_type }}</span>
+                        <span class="badge 
+                            {% if quality == 'Good' %}bg-success
+                            {% elif quality == 'Bad' %}bg-danger
+                            {% else %}bg-warning text-dark{% endif %} quality-badge">
+                            {{ quality }}
+                        </span>
+                    </p>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <h4>Confidence Level</h4>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: {{ result.probability }}%" 
+                            aria-valuenow="{{ result.probability }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ result.probability }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4 info-card">
+                <div class="card-body">
+                    <h4 class="card-title"><i class="fas fa-info-circle me-2"></i>Possible Cause</h4>
+                    <p class="card-text">{{ result.cause }}</p>
+                </div>
+            </div>
+            
+            <div class="card mb-4 info-card">
+                <div class="card-body">
+                    <h4 class="card-title"><i class="fas fa-lightbulb me-2"></i>Recommended Action</h4>
+                    <p class="card-text">{{ result.treatment }}</p>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="/upload" class="btn btn-outline-secondary me-md-2">
+                    <i class="fas fa-redo me-2"></i>Analyze Another
+                </a>
+                <a href="/" class="btn btn-success">
+                    <i class="fas fa-home me-2"></i>Return Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p>&copy; 2025 FruitQuality. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
